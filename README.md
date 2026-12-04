@@ -47,15 +47,18 @@ stacks/     ← Concrete language/runtime/linter bindings + starter templates
 
 ## Adopting `base` in Other Antigravity Projects
 
-`base` ships with a root [`plugin.json`](plugin.json) and [`skills/`](skills/) so any Antigravity project can use it directly:
+**Recommended (Repo-Local & Version-Pinned):** Install skills directly into each project's `.agents/skills/` and pin the exact `mattiasgreen/base` commit SHA in `skills-lock.json` so every clone and CI runner gets the exact same version.
 
-- **Option 1 — Install globally as an Antigravity plugin (recommended):**
-  ```powershell
-  git clone https://github.com/mattiasgreen/base.git "$HOME\.gemini\config\plugins\factory-base"
-  ```
-  All projects immediately gain `/bootstrap-factory-stack`, `/adopt-factory-stack`, and `frontend-vanilla-es6`. Run `git -C "$HOME\.gemini\config\plugins\factory-base" pull` to update everywhere at once.
-- **Option 2 — Reference directly in any prompt:**
-  Tell Antigravity in any repo: *"Bootstrap this project using `https://github.com/mattiasgreen/base`"* or *"Retrofit this project against `https://github.com/mattiasgreen/base` using a FreezingArchRule ratchet."*
+Paste one of these prompts into a fresh Antigravity session in any repository:
+
+- **New project (Greenfield):**
+  > Install the skills from `https://github.com/mattiasgreen/base` into `.agents/skills/` (pinning the commit SHA in `skills-lock.json`), then follow `bootstrap-factory-stack` to set up this repository.
+- **Existing project (Brownfield Retrofit):**
+  > Install the skills from `https://github.com/mattiasgreen/base` into `.agents/skills/` (pinning the commit SHA in `skills-lock.json`), then follow `adopt-factory-stack` to audit this repo and adopt any missing guardrails as a ratchet.
+- **Updating later (Delta Sync):**
+  > Update the `mattiasgreen/base` skills in `.agents/skills/` and `skills-lock.json` to the latest `main`, diff `mattiasgreen/base` from our previously pinned SHA to `HEAD`, and propose any new rules or linters to adopt.
+
+*(Optional global install: `base` also includes a root [`plugin.json`](plugin.json) if you prefer installing it globally under `$HOME\.gemini\config\plugins\factory-base`.)*
 
 ### Greenfield (New Project)
 1. Pick a stack under `stacks/` (default: [`stacks/jvm25-vanilla-es6/`](stacks/jvm25-vanilla-es6/)) and instantiate its `templates/` (`AGENTS.md`, `CODING_STANDARDS.md`, `GLOSSARY.md`, `docs/adr/0001-fcis-hexagonal-dmmf.md`).
