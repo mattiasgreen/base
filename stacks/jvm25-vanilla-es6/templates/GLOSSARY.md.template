@@ -1,0 +1,13 @@
+# Glossary
+
+Canonical domain vocabulary for `<PROJECT_NAME>`. Read before naming types, modules, CLI flags, API fields, or UI labels.
+
+> Keep this file strictly free of implementation details. Public type names using terms listed under **Avoid** fail the ArchUnit Glossary guard.
+
+---
+
+## Core Concepts
+
+### `<Canonical Term>`
+Clear, one-to-two-sentence domain definition.
+- **Avoid:** `<banned synonym 1>`, `<banned synonym 2>`

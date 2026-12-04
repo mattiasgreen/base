@@ -1,0 +1,68 @@
+# base — Software Factory Architecture & Standards
+
+> **TL;DR**
+> - **Architecture *(Stack-Agnostic)*:** Domain Modeling Made Functional (Wlaschin) + **FCIS** (Functional Core, Imperative Shell) + **Hexagonal** (Ports & Adapters) + **Sans-I/O** pure effect machines `(State, Event) -> (NextState, List<Effect>)` for TLA+-style reasoning. **Bounded Contexts**, **Ubiquitous Language** (`GLOSSARY.md`), **Parse, Don't Validate**, **Make Illegal States Unrepresentable** (sum/product ADTs, non-null by default, minimal optionals, explicit `Result<T, DomainError>`), **`Secret<T>` / `Pii<T>`** domain wrappers, and **Orthogonality / CQS**.
+> - **Frontend *(Stack-Agnostic)*:** **Single Domain Authority** (thin Driving Adapter over backend, or pure client core), **MVU** (*The Elm Architecture*), **`RemoteData`** & explicit UI FSMs, **URL-addressable state** (`RouterPort`), zero-bloat runtimes.
+> - **Testing & Verification:** **Concentric Verification Rings (0–3)** (smallest-scope-first), **4-Level Execution Boundary Spectrum** (pure unit → in-memory fakes → wire/platform seam → full-environment Crossing Line), **TLA+-style Deterministic Simulation Testing** (safety + liveness + counterexample traces), **Dual-World Scenario Engine**, and **Core-Scoped Mutation Testing**.
+> - **Mechanical Enforcement:** Offload every deterministic check from the LLM (static types & nullability, SAST/defect analysis, complexity & copy-paste detection, bytecode/AST architecture tests, markup/style/docs contracts, formatter post-semantics, mutation testing, secret/CI scanning) with **brownfield ratcheting**.
+> - **Quality, Security & Resilience:** Strict `TRACE`/`DEBUG`/`INFO`/`WARN`/`ERROR` semantics (zero logging in `core/`), anonymized diagnostic bundles, automated performance & WCAG accessibility budgets, **Secure by Design** Domain Primitives + **OWASP ASVS** + **STRIDE**, and Resilience split into **Robustness & Rebound** (*Release It!*, AWS Builders' Library, *DDIA*, *Chaos Engineering*) + **Graceful Extensibility & Sustained Adaptability** (`resilienceinsoftware.org` — saturation/margin visibility, operator escape hatches, anti-brittle automation).
+> - **Primary Reference Stack ([`stacks/jvm25-vanilla-es6/`](stacks/jvm25-vanilla-es6/)):** **100% JVM / Gradle (Zero NPM)** — Java 25 (optional zero-dep **JEP 458**) + **Pure Vanilla ES6** + **ArchUnit** + **Error Prone / NullAway** + **SpotBugs / FindSecBugs** + **PMD / CPD** + **Google Closure Compiler** (`--checks_only`) + **W3C Nu HTML Validator** + **Spotless** + **PITest** + **Playwright + `axe-core` + CDP**.
+> - **Agent Factory:** Keep repo `AGENTS.md` short and authoritative; **compose (don't fork)** Matt Pocock's workflow skills with explicit repo precedence (`docs/adr/0001` + `CODING_STANDARDS.md`).
+
+---
+
+## Layering: Universal Principles vs. Stack Instantiations
+
+`base` separates **language- and platform-agnostic principles** (`patterns/`) from **concrete toolchain instantiations** (`stacks/`):
+
+```text
+patterns/   ← Universal architecture, testing, security, resilience, and quality contracts
+    │
+    ▼  instantiated by
+stacks/     ← Concrete language/runtime/linter bindings + starter templates
+    ├── jvm25-vanilla-es6/   (Primary reference stack: JDK 25 + Gradle + Vanilla ES6 + Closure Compiler)
+    └── <future-stack>/      (e.g., rust/, go/, deno-es6/ — same patterns/, different tools)
+```
+
+| Path | Role |
+| :--- | :--- |
+| [`patterns/`](patterns/) | Canonical, stack-agnostic standards (the source of truth). |
+| [`stacks/jvm25-vanilla-es6/`](stacks/jvm25-vanilla-es6/) | Reference stack mapping every capability in `patterns/` to JDK 25 + Gradle + Vanilla ES6 + Closure Compiler + ArchUnit, including starter `templates/`. |
+| [`blueprints/`](blueprints/jvm25-vanilla-es6/README.md) | Executable, benchmarked stack build configs, ArchUnit rule suites, TLA+ simulation tests, and contract tests. |
+| [`skills/`](skills/) | Custom agent skills (`bootstrap-factory-stack`, `adopt-factory-stack`, `frontend-vanilla-es6`) layered alongside Matt Pocock's workflow skills. |
+
+---
+
+## Universal Pattern Catalog (`patterns/`)
+
+1. [01 — Architecture: DMMF, FCIS & Hexagonal](patterns/01-architecture-dmmf-fcis.md)
+2. [02 — Frontend: MVU, Explicit UI State & URL Addressability](patterns/02-frontend-mvu-and-state.md)
+3. [03 — Testing & Concentric Verification Rings](patterns/03-testing-and-verification.md)
+4. [04 — Mechanical Enforcement & Ratcheting](patterns/04-mechanical-enforcement.md)
+5. [05 — Production Quality: Logging, Diagnostics, Performance & UX](patterns/05-production-quality.md)
+6. [06 — Security: Secure by Design, OWASP ASVS & Supply Chain](patterns/06-security.md)
+7. [07 — Resilience: Formal State Machines & Resilience Engineering](patterns/07-resilience.md)
+
+---
+
+## Adopting `base` in Other Antigravity Projects
+
+`base` ships with a root [`plugin.json`](plugin.json) and [`skills/`](skills/) so any Antigravity project can use it directly:
+
+- **Option 1 — Install globally as an Antigravity plugin (recommended):**
+  ```powershell
+  git clone https://github.com/mattiasgreen/base.git "$HOME\.gemini\config\plugins\factory-base"
+  ```
+  All projects immediately gain `/bootstrap-factory-stack`, `/adopt-factory-stack`, and `frontend-vanilla-es6`. Run `git -C "$HOME\.gemini\config\plugins\factory-base" pull` to update everywhere at once.
+- **Option 2 — Reference directly in any prompt:**
+  Tell Antigravity in any repo: *"Bootstrap this project using `https://github.com/mattiasgreen/base`"* or *"Retrofit this project against `https://github.com/mattiasgreen/base` using a FreezingArchRule ratchet."*
+
+### Greenfield (New Project)
+1. Pick a stack under `stacks/` (default: [`stacks/jvm25-vanilla-es6/`](stacks/jvm25-vanilla-es6/)) and instantiate its `templates/` (`AGENTS.md`, `CODING_STANDARDS.md`, `GLOSSARY.md`, `docs/adr/0001-fcis-hexagonal-dmmf.md`).
+2. Wire the stack's mechanical gates so Ring 1 passes on Day 0 before writing the first feature.
+3. Install Matt Pocock's workflow skills (excluding stack-mismatched setup skills) alongside `base` skills; rely on repo `AGENTS.md`, `CODING_STANDARDS.md`, and `docs/adr/0001` for precedence.
+
+### Brownfield (Existing Project)
+1. Audit the repo against `patterns/01..07` and the chosen `stacks/<name>/` checklist.
+2. Adopt **as a ratchet**: freeze legacy architecture/lint violations in a baseline while enforcing 100% compliance on all new and modified code, burning down legacy debt over time.
+3. Whenever a PR review or `/retro` uncovers a recurring failure mode, promote the rule into `base` once and roll it out.

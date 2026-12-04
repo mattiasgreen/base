@@ -1,0 +1,33 @@
+# Coding Standards
+
+Judgement-call standards enforced during implementation and `/code-review`. Mechanical rules (imports, FCIS purity, non-null, complexity/CPD, Closure JS typing, banned Glossary synonyms, formatting) are enforced deterministically by Gradle in Ring 1 — do not re-audit what tooling already checks.
+
+---
+
+## Overrides to Generic `/code-review` Smell Baselines
+
+This repository uses **Domain Modeling Made Functional (DMMF)** + **FCIS** + **Java 25 ADTs**. The following repo standards explicitly override generic OO smell heuristics:
+
+- **Pure functions over immutable `record`s are NOT *Feature Envy*.** Do not suggest moving domain functions into mutable stateful objects.
+- **Exhaustive `switch` expressions over `sealed interface` sum types are NOT *Repeated Switches*.** Prefer explicit pattern matching over inheritance hierarchies.
+- **1 production adapter + 1 in-memory test fake = 2 real adapters.** Do not flag FCIS `shell/ports/` interfaces as *Speculative Generality*.
+
+---
+
+## Domain Modeling & Minimalism
+
+- **Make illegal states unrepresentable:** Prefer `sealed interface` + `record` sum types over flat records with `Optional` fields whenever field presence depends on state.
+- **Domain Primitives:** Wrap constrained values (`Port`, `ServiceName`, `SafeRelativePath`) in validated domain types at the Driving Adapter boundary (*Parse, Don't Validate*).
+- **Tag sensitive data:** Wrap secrets in `Secret<T>` and PII in `Pii<T>` in `core/`; never pass raw credential strings through domain records.
+- **No shallow pass-through wrappers:** Avoid middle-man types or shell methods that only forward fields/calls without adding a real domain abstraction or boundary translation.
+- **Orthogonality & CQS:** Operations across subsystems must have no hidden cross-effects, and queries must never mutate state.
+
+## Modality Isolation & Error Clarity
+
+- Keep `DomainError` messages in `core/` and `shell/` strictly in canonical `GLOSSARY.md` terms. Never embed CLI flags, subcommands, HTTP status codes, or DOM selectors inside `core/` or `shell/` strings; add modality hints in `cli/` or `web/` only.
+
+## Resilience & Operator Visibility
+
+- Pull retry, backoff, timeout, and circuit-breaker state transitions into `core/` as pure `(State, Event) -> (NextState, List<Effect>)` state machines; test safety and liveness properties via Deterministic Simulation Testing.
+- Every I/O port call must have an explicit bounded timeout measured via `ClockPort`.
+- Surface saturation, margins, and explainable state rather than opaque binary health failures.

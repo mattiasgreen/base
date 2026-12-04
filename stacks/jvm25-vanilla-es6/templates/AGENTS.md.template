@@ -1,0 +1,60 @@
+# AGENTS.md
+
+Architectural and engineering rules for `<PROJECT_NAME>`. Keep this file short and authoritative.
+
+## Reference Pointers & Precedence
+
+- **Domain vocabulary:** Read `GLOSSARY.md` before naming types, modules, flags, or fields; use canonical terms and avoid listed synonyms.
+- **Architectural decisions:** Read `docs/adr/` before proposing structural refactors. **`AGENTS.md`, `CODING_STANDARDS.md`, and `docs/adr/` always take precedence over generic agent skill heuristics** (e.g., `/improve-codebase-architecture` or `/code-review`).
+- **Judgement-call standards:** Read `CODING_STANDARDS.md` during implementation and `/code-review`.
+
+## Architecture: DMMF + FCIS + Hexagonal
+
+Dependencies flow **strictly inward** (`cli`/`web`/`tui` → `shell` → `core`; `platform` → `shell/ports` + `core`). Locked by `docs/adr/0001-fcis-hexagonal-dmmf.md` and mechanically enforced by ArchUnit:
+
+- **`core/` (Functional Core):** Immutable ADTs (`sealed interface` + `record`, zero `null`, minimal `Optional`) and pure functions. Zero I/O, zero clocks/randomness, zero logging. Model stateful workflows, retries, timeouts, and circuit breakers as pure effect state machines: `step(State, Event) -> (NextState, List<Effect>)`.
+- **`shell/` (Imperative Shell):** Minimal effect interpreter and use-case coordinator wired to narrow role ports (`shell/ports/`). Never imports `platform/` or Driving Adapters.
+- **`platform/` (Driven Adapters):** OS, filesystem, network, and clock implementations of `shell/ports/`. Normalizes nullable/throwing APIs at the boundary.
+- **`cli/`, `web/`, `tui/` (Driving Adapters):** Thin frontends. Never duplicate `core/` domain rules in `web/`.
+
+## Inviolable Constraints
+
+1. **Zero-Dependency Runtime / Zero-NPM:**
+   - Keep `src/` 100% JDK 25 stdlib (if JEP 458) or minimal dependencies.
+   - Keep `web/` 100% Pure Vanilla ES6 (`<script type="module">`), zero `package.json`, zero `npm`, zero bundlers, zero external CDNs. Use **Closure Compiler JSDoc syntax** (`!Array<T>`, `?number`, `!Object<string, string>`).
+2. **Type-Level Confidentiality & Logging:**
+   - Wrap secrets in `Secret<T>` and PII in `Pii<T>` directly in `core/`. Never log secrets or unmasked PII.
+   - `core/` never logs. Log strictly in `shell/` and `platform/` using structured single-line output (`ERROR`/`WARN`/`INFO`/`DEBUG`/`TRACE`), CRLF-sanitized.
+3. **Frontend MVU & URL Addressability:**
+   - Model interactive UI state via MVU (`Model -> pure update -> pure view -> shell`), `RemoteData`, and explicit UI FSMs (no boolean-flag soup). Keep navigation, filters, and selection URL-addressable via `RouterPort`.
+4. **Zero-Credential-Inspection:** Never dump or read user credentials, keychains, `~/.ssh`, `~/.aws`, `~/.netrc`, or secret env vars.
+5. **Semantics Before Polish:** Always pass compile, Error Prone/NullAway, SpotBugs/FindSecBugs, PMD/CPD, Closure Compiler, ArchUnit, and tests *before* running `spotlessApply`.
+
+## First-Pass-Green Cheat-Sheet (Avoid Linter Loops)
+
+- **NullAway:** Never pass/return `null` in `core/`; normalize nullable JDK calls (`Map.get`, `Path.getParent`, `System.getenv`) at `platform/`/`cli/` edges.
+- **SpotBugs / FindSecBugs:** Always pass `Locale.ROOT` (`toLowerCase(Locale.ROOT)`), sanitize `\r`/`\n` before logging dynamic strings, load resources via `MyClass.class.getResourceAsStream(...)`.
+- **Closure JSDoc (`web/*.js`):** Use `!Array<T>`, `!Object<string, T>`, `?number`, `{{ prop: (T|undefined) }=}`, `function(!T): void` — never TS syntax (`T[]`, `Record<>`, `prop?: T`). Narrow `event.target instanceof Node`.
+- **ArchUnit & PMD:** Keep `core/` free of I/O/clocks/logging/`Optional` params/checked exceptions; wrap credentials/PII in `Secret<T>`/`Pii<T>`; keep cognitive complexity `< 15`.
+
+## Concentric Verification Rings (Smallest-Scope-First)
+
+Always pass `-q --console=plain` during inner-loop runs. Never run Ring 3 E2E suites during active code edits.
+
+| Ring | When | Command |
+| :--- | :--- | :--- |
+| **Ring 0** | Every edit / TDD step | Java: `./gradlew test --tests "ClassName.methodName" -q --console=plain`<br>Web JS: `./gradlew lintWebJs test --tests "UiModuleUnitTest" -q --console=plain` |
+| **Ring 1** | Feature slice / refactor done | `./gradlew fastCheck -q --console=plain` *(incremental `lint` + Level 1–2 tests, ArchUnit, contracts)* |
+| **Ring 2** | Ticket complete / pre-commit | `./gradlew check -q --console=plain` *(adds Level 3 `platform/` integration, `:verifyJep458`, incremental `..core..` PITest)* |
+| **Ring 3** | PR open / pre-merge | `./gradlew outerLoop -q --console=plain` *(adds Level 4 E2E, Playwright + `axe-core` + CDP perf gates, full `..core..` PITest)* |
+
+## Agent Skills
+
+### Issue tracker
+`<GitHub Issues / Local .scratch/>`. See `docs/agents/issue-tracker.md`.
+
+### Triage labels
+Default five canonical labels (`needs-triage`, `needs-info`, `ready-for-agent`, `ready-for-human`, `wontfix`). See `docs/agents/triage-labels.md`.
+
+### Domain docs
+Single-context (`GLOSSARY.md` and `docs/adr/` at the repo root). See `docs/agents/domain.md`.

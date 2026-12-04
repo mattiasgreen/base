@@ -1,0 +1,17 @@
+{
+  "name": "factory-base",
+  "displayName": "Software Factory Base",
+  "version": "0.1.0",
+  "description": "Canonical DMMF + FCIS + Hexagonal architectural patterns, stack blueprints (JDK 25 + Gradle + Vanilla ES6 + Closure Compiler), and greenfield/brownfield software-factory skills.",
+  "author": {
+    "name": "mattiasgreen",
+    "url": "https://github.com/mattiasgreen"
+  },
+  "repository": "https://github.com/mattiasgreen/base",
+  "homepage": "https://github.com/mattiasgreen/base",
+  "suggestedPrompts": [
+    "Bootstrap this repo with the factory stack from mattiasgreen/base",
+    "Audit and retrofit this repo against mattiasgreen/base using a ratchet",
+    "Build a Zero-NPM Vanilla ES6 MVU view following frontend-vanilla-es6"
+  ]
+}
