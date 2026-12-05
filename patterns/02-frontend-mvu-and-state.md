@@ -27,13 +27,17 @@ Never use the view tree / DOM as a database (no reading state back out of CSS cl
 
 ---
 
-## 3. Explicit Async & UI Sum Types (`RemoteData` + UI FSMs)
+## 3. State-Space Reduction: `RemoteData`, Statecharts & Zero Shadow State
 
-Eliminate boolean-flag soup (`{ isLoading: true, error: "...", data: [...] }`) where illegal UI states are representable:
+Eliminate boolean-flag soup (`{ isLoading: true, error: "...", data: [...] }`) and client/server state drift:
 
 - **`RemoteData`** *(Kris Jenkins)* for every async resource:
   `NotAsked | Loading | Failure(error) | Success(data)` *(optionally `Refreshing(staleData)` for stale-while-revalidate)*.
-- **Explicit UI Finite State Machines:** Model modals, drawers, multi-step wizards, and viewer/editor modes as discriminated sum types with exhaustive matching — never loose combinations of booleans.
+- **Hierarchical & Orthogonal UI Statecharts (*Harel*):**
+  - Scope ephemeral UI state strictly inside its parent state variant (e.g., `Modal.Closed | Modal.ConfirmBulk(targets)` — closing the modal destroys its payload by construction).
+  - Keep independent UI concerns (e.g., filter bar, active drawer) in separate orthogonal sub-machines ($A + B$), and merge interacting concerns (e.g., `autoRefresh` + `visibilitychange` tab resume) into **one** pure state machine so illegal side effects (like polling while auto-refresh is off) cannot be emitted.
+- **Minimal Essential State Only:** Never store derived UI state (`filteredRows`, `selectedCount`, `allVisibleSelected`); compute it purely in `view(model)` selectors.
+- **Authoritative Lifecycle State (Zero Client Shadow Guessing):** Every async/background backend operation must expose its full lifecycle (`QUEUED | RUNNING | SUCCEEDED | FAILED | CANCELLED`) from the server so the UI renders authoritative state directly instead of faking spinners with fragile client-side timers.
 - **Parse, Don't Validate at Client Trust Boundaries:** Decode and normalize all three untrusted client inputs at the shell edge before they enter `model`:
   1. API / stream payloads
   2. URL route / query / hash parameters

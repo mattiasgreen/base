@@ -53,13 +53,20 @@ step(State, Event) -> (NextState, List<Effect>)
 
 ---
 
-## Algebraic Domain Modeling Rules
+## Algebraic Domain Modeling & State-Space Reduction
 
-1. **Make Illegal States Unrepresentable:** Use sum types + product types so every state variant carries *only* the required, non-null fields valid in that state.
-2. **Non-Null by Default, Minimal Optionals:** Never pass or return `null` in `core/`. Reserve optional/maybe types strictly for genuine key lookups or truly independent optional configuration attributes — never for encoding state variants or method parameters (*Rich Hickey's "Maybe Not"*).
-3. **Explicit Errors (`Result<T, DomainError>`):** Return typed `Result` values for all expected domain and I/O failures (*Railway-Oriented Programming*). Reserve exceptions/panics strictly for programmer bugs and broken invariants.
-4. **Domain Primitives & Confidentiality Tags:** Wrap constrained values in validated Domain Primitives (*Secure by Design*) and tag sensitive fields directly in `core/` with `Secret<T>` and `Pii<T>`. See [06 — Security](06-security.md).
-5. **Ubiquitous Language:** Define canonical domain terms and banned synonyms in `GLOSSARY.md`; enforce banned synonyms mechanically via architecture tests.
+Grounded in **David Harel** (*Statecharts*), **Moseley & Marks** (*Out of the Tar Pit*), and **Type Theory (Algebraic Cardinality)**:
+
+1. **Collapse Products ($\times$) into Sums ($+$):** A flat record of $k$ independent booleans/optionals creates $2^k$ states (most illegal). Model domain states as **sum types** so the state space grows *additively* ($A + B + C$), carrying *only* the required, non-null fields valid in each state.
+2. **Store Only Essential State (*Out of the Tar Pit*):** Never store derived/redundant fields (`filteredList`, `selectedCount`, `allSelected`, `isDirty`) that can be computed purely from essential state. If a field can be computed by a pure selector, delete it.
+3. **Compose Hierarchically & Orthogonally (*Harel Statecharts*):**
+   - **Hierarchical (nested) states:** Scope ephemeral child state *inside* its parent state variant (e.g., `Editing(Clean | Dirty | Saving)` vs. `Viewing`). Exiting the parent destroys child state by construction — zero forgotten resets.
+   - **Orthogonal (parallel) regions:** Keep genuinely independent concerns in separate sub-machines so state space stays additive ($A + B$); merge interacting concerns into **one** machine so every interaction is explicit in one exhaustive match.
+4. **The Anti-`if` Bug-Fix Law:** When a bug report says *"X happened while in state Y"*, do **not** reflexively patch it with another `if (!isY)` guard. Ask *"Why was state Y + event X even representable?"* and narrow the state space so the illegal state cannot be reached.
+5. **Non-Null by Default, Minimal Optionals:** Never pass or return `null` in `core/`. Reserve optional/maybe types strictly for genuine key lookups or truly independent optional configuration attributes — never for encoding state variants or method parameters (*Rich Hickey's "Maybe Not"*).
+6. **Explicit Errors (`Result<T, DomainError>`):** Return typed `Result` values for all expected domain and I/O failures (*Railway-Oriented Programming*). Reserve exceptions/panics strictly for programmer bugs and broken invariants.
+7. **Domain Primitives & Confidentiality Tags:** Wrap constrained values in validated Domain Primitives (*Secure by Design*) and tag sensitive fields directly in `core/` with `Secret<T>` and `Pii<T>`. See [06 — Security](06-security.md).
+8. **Ubiquitous Language:** Define canonical domain terms and banned synonyms in `GLOSSARY.md`; enforce banned synonyms mechanically via architecture tests.
 
 ---
 

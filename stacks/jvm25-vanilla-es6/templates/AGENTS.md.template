@@ -25,10 +25,12 @@ Dependencies flow **strictly inward** (`cli`/`web`/`tui` → `shell` → `core`;
 2. **Type-Level Confidentiality & Logging:**
    - Wrap secrets in `Secret<T>` and PII in `Pii<T>` directly in `core/`. Never log secrets or unmasked PII.
    - `core/` never logs. Log strictly in `shell/` and `platform/` using structured single-line output (`ERROR`/`WARN`/`INFO`/`DEBUG`/`TRACE`), CRLF-sanitized.
-3. **Frontend MVU & URL Addressability:**
-   - Model interactive UI state via MVU (`Model -> pure update -> pure view -> shell`), `RemoteData`, and explicit UI FSMs (no boolean-flag soup). Keep navigation, filters, and selection URL-addressable via `RouterPort`.
-4. **Zero-Credential-Inspection:** Never dump or read user credentials, keychains, `~/.ssh`, `~/.aws`, `~/.netrc`, or secret env vars.
-5. **Semantics Before Polish:** Always pass compile, Error Prone/NullAway, SpotBugs/FindSecBugs, PMD/CPD, Closure Compiler, ArchUnit, and tests *before* running `spotlessApply`.
+3. **Frontend MVU, State-Space Reduction & URL Addressability:**
+   - Model interactive UI state via MVU (`Model -> pure update -> pure view -> shell`), `RemoteData`, and hierarchical/orthogonal statecharts (store only essential state, never fake backend `QUEUED`/`RUNNING` lifecycle with client shadow timers). Keep navigation, filters, and selection URL-addressable via `RouterPort`.
+4. **Golden Path Observability & Parity:**
+   - Expose build provenance (version + git SHA + timestamp) on every surface; propagate correlation IDs end-to-end; maintain a redacted, replayable event/error ring-buffer with 1-click anonymized diagnostic export; fail loud (zero silent swallows). Every new UI control or endpoint must ship with a behavioral test (and E2E fails on any console/page/404 error).
+5. **Zero-Credential-Inspection:** Never dump or read user credentials, keychains, `~/.ssh`, `~/.aws`, `~/.netrc`, or secret env vars.
+6. **Semantics Before Polish:** Always pass compile, Error Prone/NullAway, SpotBugs/FindSecBugs, PMD/CPD, Closure Compiler, ArchUnit, and tests *before* running `spotlessApply`.
 
 ## First-Pass-Green Cheat-Sheet (Avoid Linter Loops)
 

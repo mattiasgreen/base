@@ -22,10 +22,13 @@ Because stateful workflows, retries, timeouts, and circuit breakers live inside 
 - **Safety Invariants** (*"bad things never happen"*): Assert across every reachable state (e.g., never `> N` concurrent in-flight effects; never emit I/O while `CircuitOpen`; never exceed `maxAttempts`; never overwrite newer state with a stale reply).
 - **Liveness Properties** (*"good things eventually happen"*): Advance simulated `Tick` events from any reachable state and assert the machine eventually reaches a terminal or recovered state (zero deadlocks or stuck states).
 - **Minimal Counterexample Traces:** When randomized or BFS event interleaving (timeouts, out-of-order replies, duplicate deliveries, crashes, cancellations) breaks an invariant, emit the exact `List<Event>` trace and promote it to a permanent regression test.
+- **Payoff of State-Space Reduction:** Because hierarchical and orthogonal sum-type statecharts keep reachable states small (additive, not multiplicative), exhaustive BFS state-space verification finishes in milliseconds.
 
 ---
 
-## 3. Dual-World Scenario Engine & Active Async Testing
+## 3. Dual-World Scenario Engine, Active Async & Verification Parity
+
+- **Spec-to-Verification Parity Gate:** Every new user-facing control, endpoint, or state transition introduced in a PR must ship with at least one automated behavioral test exercising it (never ship new UI controls covered only by legacy tests). Browser E2E tests must fail automatically on any uncaught console error, page error, or 404 static asset (including subpath deployments).
 
 - **Dual-World Scenario Engine:** Model end-to-end user journeys once as reusable **Scenarios** composed of **Steps** executing against a pluggable `ScenarioWorld` seam:
   - **`InMemoryWorld`:** Runs the real Driving Adapter → `shell/` → `core/` stack in-process against faithful stateful fakes (with configurable lag/faults) for sub-50ms scenario switching, scaling tests, interactive exploration, and deterministic doc/demo snapshots.

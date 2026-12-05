@@ -14,13 +14,17 @@ This repository uses **Domain Modeling Made Functional (DMMF)** + **FCIS** + **J
 
 ---
 
-## Domain Modeling & Minimalism
+## Domain Modeling, State-Space Reduction & Minimalism
 
-- **Make illegal states unrepresentable:** Prefer `sealed interface` + `record` sum types over flat records with `Optional` fields whenever field presence depends on state.
+- **Collapse products ($\times$) into sums ($+$):** Prefer `sealed interface` + `record` sum types over flat records with booleans or `Optional` fields whenever field presence depends on state.
+- **Store only essential state (*Out of the Tar Pit*):** Never store derived fields (`filteredRows`, `selectedCount`, `allSelected`, `isDirty`); compute them in pure selectors.
+- **Hierarchical & orthogonal statecharts (*Harel*):** Scope ephemeral child state inside its parent state variant so leaving the parent destroys child state automatically; isolate independent concerns into orthogonal sub-machines and merge interacting ones (e.g., `autoRefresh` + `visibilitychange`) into a single machine.
+- **The Anti-`if` Bug-Fix Law:** When fixing a bug where *"X happened while in state Y"*, do not add another `if (!isY)` guard as the first reflex; reshape the state machine/sum type so the illegal state cannot be reached.
 - **Domain Primitives:** Wrap constrained values (`Port`, `ServiceName`, `SafeRelativePath`) in validated domain types at the Driving Adapter boundary (*Parse, Don't Validate*).
 - **Tag sensitive data:** Wrap secrets in `Secret<T>` and PII in `Pii<T>` in `core/`; never pass raw credential strings through domain records.
 - **No shallow pass-through wrappers:** Avoid middle-man types or shell methods that only forward fields/calls without adding a real domain abstraction or boundary translation.
 - **Orthogonality & CQS:** Operations across subsystems must have no hidden cross-effects, and queries must never mutate state.
+- **Spec-to-Verification Parity:** Every new user-facing control, endpoint, or state transition in a PR must ship with an automated behavioral test exercising it.
 
 ## Modality Isolation & Error Clarity
 
