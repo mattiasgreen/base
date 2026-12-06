@@ -27,8 +27,8 @@ Dependencies flow **strictly inward** (`cli`/`web`/`tui` → `shell` → `core`;
    - `core/` never logs. Log strictly in `shell/` and `platform/` using structured single-line output (`ERROR`/`WARN`/`INFO`/`DEBUG`/`TRACE`), CRLF-sanitized.
 3. **Frontend MVU, State-Space Reduction & URL Addressability:**
    - Model interactive UI state via MVU (`Model -> pure update -> pure view -> shell`), `RemoteData`, and hierarchical/orthogonal statecharts (store only essential state, never fake backend `QUEUED`/`RUNNING` lifecycle with client shadow timers). Keep navigation, filters, and selection URL-addressable via `RouterPort`.
-4. **Golden Path Observability & Parity:**
-   - Expose build provenance (version + git SHA + timestamp) on every surface; propagate correlation IDs end-to-end; maintain a redacted, replayable event/error ring-buffer with 1-click anonymized diagnostic export; fail loud (zero silent swallows). Every new UI control or endpoint must ship with a behavioral test (and E2E fails on any console/page/404 error).
+4. **Golden Path Observability, Performance & Parity:**
+   - Expose build provenance (version + git SHA + timestamp) on every surface; emit one Wide Structured Event per unit of work, RED + USE metrics (bounded label cardinality), and end-to-end W3C `traceparent` spans behind `TelemetryPort`; maintain an always-on redacted flight recorder with 1-click anonymized diagnostic export; fail loud (zero silent swallows). Every new UI control or endpoint must ship with a behavioral test (E2E fails on any console/page/404 error, plus repeat-cycle memory-leak & INP/CDP perf gates in Ring 3).
 5. **Zero-Credential-Inspection:** Never dump or read user credentials, keychains, `~/.ssh`, `~/.aws`, `~/.netrc`, or secret env vars.
 6. **Semantics Before Polish:** Always pass compile, Error Prone/NullAway, SpotBugs/FindSecBugs, PMD/CPD, Closure Compiler, ArchUnit, and tests *before* running `spotlessApply`.
 
