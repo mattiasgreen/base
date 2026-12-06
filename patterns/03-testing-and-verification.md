@@ -39,14 +39,17 @@ Because stateful workflows, retries, timeouts, and circuit breakers live inside 
 
 ---
 
-## 4. Concentric Verification Rings (Smallest-Scope-First)
+## 4. Concentric Verification Rings (Compile-Time Proof First, Smallest-Scope-First)
+
+**Core Principle:** *The best test is the one you never have to write because the type system makes the bug unrepresentable.* Pushing state transitions, exhaustiveness, non-null, Domain Primitives, and `Secret<T>`/`Pii<T>` into the compiler turns incremental compilation into the fastest, highest-leverage verification ring — shrinking unit tests down to pure domain behavior and TLA+ invariants.
 
 Always run the **tightest ring** that covers your edit, widening only at natural milestones. Minimize verbose build output during inner-loop work to avoid context bloat.
 
 | Ring | Trigger | Scope & Target Time | What Runs |
 | :--- | :--- | :--- | :--- |
-| **Ring 0 — Micro / Edit Loop** | Every edit / TDD red-green cycle | **Single touched file, class, or module** (`< 1–2s`) | Incremental compile/typecheck + targeted single test (or frontend static check + pure UI unit test when editing UI files). |
-| **Ring 1 — Fast Local Gate** | Feature slice or refactor complete | **Changed module + all static guardrails** (`2–5s`) | Full incremental lint (types, nullability, SAST, complexity/CPD, architecture tests, markup/style/docs contracts, formatting) + Level 1–2 tests (zero OS processes, sockets, or browsers). |
+| **Ring 0a — Incremental Compile / Typecheck** | Every edit | **Changed files only** (`< 1–3s`) | Incremental compiler + strict static type/null check (e.g., `compileJava` with Error Prone/NullAway, or frontend static typecheck) proving type, null, and ADT exhaustiveness invariants before any test runs. |
+| **Ring 0b — Micro / TDD Test Loop** | TDD red-green step | **Single targeted test** (`< 2–5s`) | Single targeted unit/statechart test (or pure UI unit test when editing UI logic). |
+| **Ring 1 — Fast Local Gate** | Feature slice or refactor complete | **Changed module + all static guardrails** (`2–11s`) | Full incremental lint (types, nullability, SAST, complexity/CPD, architecture tests, markup/style/docs contracts, formatting) + Level 1–2 tests (zero OS processes, sockets, or browsers). |
 | **Ring 2 — Pre-Commit / Ticket Gate** | Ticket complete / ready to commit | **Cross-layer integration** (`10–30s`) | Level 3 `platform/` integration tests, zero-dep runtime smoke check (if applicable), and incremental **mutation testing on changed `core/` code**. |
 | **Ring 3 — Pre-Merge / CI Gate** | PR open / merge to `main` | **Full E2E & cross-OS** (`1–5m`) | Level 4 `RealTopologyWorld`, browser E2E + runtime WCAG a11y + browser perf gates, full `core/` mutation testing, secret/CI scanning, cross-OS matrix. |
 
