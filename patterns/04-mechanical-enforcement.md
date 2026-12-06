@@ -50,6 +50,10 @@ Regardless of language, the architecture test suite must verify bytecode/AST (no
 7. **Type-Level Confidentiality (`Secret<T>` / `Pii<T>`):**
    - Ban calling `Secret.reveal()` from logging, diagnostics, or error-reporting modules.
    - Flag raw string fields in `core/` matching sensitive names (`*secret*`, `*token*`, `*password*`, `*apiKey*`, `*ssn*`, `*email*`) unless wrapped in `Secret<T>` or `Pii<T>`.
+8. **Outward Humble Shell Guard (Two-Way Ratchet):**
+   - Keeping I/O out of `core/` is only half the boundary; also prevent logic and mutable state from accumulating *outward* in `shell/` and Driving Adapters.
+   - Enforce a **stricter complexity ceiling** (cognitive/cyclomatic complexity) on `shell/` and Driving Adapters than on `core/` (frozen via brownfield ratchet where legacy hotspots exist).
+   - Ban mutable non-final domain fields in `shell/` and Driving Adapters (permitting at most a single immutable `State` holder such as `AtomicReference<State>` plus injected ports).
 
 ---
 

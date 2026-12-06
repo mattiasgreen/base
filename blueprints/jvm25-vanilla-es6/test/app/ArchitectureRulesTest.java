@@ -206,6 +206,34 @@ public class ArchitectureRulesTest {
         rule.check(classes);
     }
 
+    // 8. Outward Humble Shell Guard (Two-Way Ratchet):
+    // Keep shells and Driving Adapters free of scattered mutable domain fields.
+    @ArchTest
+    static final ArchRule shellAndAdaptersAvoidMutableFields = fields()
+            .that()
+            .areDeclaredInClassesThat()
+            .resideInAnyPackage("..shell..", "..cli..", "..web..", "..tui..")
+            .and()
+            .doNotHaveModifier(com.tngtech.archunit.core.domain.JavaModifier.SYNTHETIC)
+            .should()
+            .beFinal();
+
+    @ArchTest
+    static final ArchRule shellAndAdaptersAvoidMutableCollectionState = fields()
+            .that()
+            .areDeclaredInClassesThat()
+            .resideInAnyPackage("..shell..", "..cli..", "..web..", "..tui..")
+            .and()
+            .doNotHaveModifier(com.tngtech.archunit.core.domain.JavaModifier.SYNTHETIC)
+            .and()
+            .doNotHaveModifier(com.tngtech.archunit.core.domain.JavaModifier.STATIC)
+            .should()
+            .notHaveRawType(java.util.Map.class)
+            .andShould()
+            .notHaveRawType(java.util.Set.class)
+            .andShould()
+            .notHaveRawType(java.util.List.class);
+
     private static Set<String> loadBannedGlossaryTerms(Path glossaryPath) throws IOException {
         if (!Files.isRegularFile(glossaryPath)) {
             return Set.of();

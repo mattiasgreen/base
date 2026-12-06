@@ -12,10 +12,10 @@ Architectural and engineering rules for `<PROJECT_NAME>`. Keep this file short a
 
 Dependencies flow **strictly inward** (`cli`/`web`/`tui` → `shell` → `core`; `platform` → `shell/ports` + `core`). Locked by `docs/adr/0001-fcis-hexagonal-dmmf.md` and mechanically enforced by ArchUnit:
 
-- **`core/` (Functional Core):** Immutable ADTs (`sealed interface` + `record`, zero `null`, minimal `Optional`) and pure functions. Zero I/O, zero clocks/randomness, zero logging. Model stateful workflows, retries, timeouts, and circuit breakers as pure effect state machines: `step(State, Event) -> (NextState, List<Effect>)`.
-- **`shell/` (Imperative Shell):** Minimal effect interpreter and use-case coordinator wired to narrow role ports (`shell/ports/`). Never imports `platform/` or Driving Adapters.
+- **`core/` (Functional Core):** ~100% of business logic, branching decisions, validation rules, and state transitions. Immutable ADTs (`sealed interface` + `record`, zero `null`, minimal `Optional`) and pure functions. Zero I/O, zero clocks/randomness, zero logging. Model stateful workflows, retries, timeouts, and circuit breakers as pure effect state machines: `step(State, Event) -> (NextState, List<Effect>)`.
+- **`shell/` (Humble Imperative Shell):** Zero domain conditionals, zero state transitions, zero scattered mutable domain fields. Strictly parses edge inputs → calls pure `core/` (`step(State, Event) -> (NextState, List<Effect>)`) → atomically swaps a single immutable `State` ref and executes `Effect`s via `shell/ports/` → renders output. Never imports `platform/` or Driving Adapters.
 - **`platform/` (Driven Adapters):** OS, filesystem, network, and clock implementations of `shell/ports/`. Normalizes nullable/throwing APIs at the boundary.
-- **`cli/`, `web/`, `tui/` (Driving Adapters):** Thin frontends. Never duplicate `core/` domain rules in `web/`.
+- **`cli/`, `web/`, `tui/` (Driving Adapters):** Humble Objects. Never place domain conditionals outside `core/` and never duplicate `core/` rules in `web/`.
 
 ## Inviolable Constraints
 

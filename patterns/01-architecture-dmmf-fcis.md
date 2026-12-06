@@ -32,24 +32,31 @@ Functional Core  (core/<subdomain>/, core/common/) ◄────┘
 ```
 
 - **`core/` (Functional Core):** Immutable data (sum types, product types, enums) and pure, total functions. Zero I/O, zero filesystem/network/process calls, zero ambient clocks or randomness, zero logging, zero framework or wire-format knowledge (**Persistence & Modality Ignorance**).
-- **`shell/` (Imperative Shell):** Modality-agnostic effect interpreter and use-case coordinator. Depends on `core/` only; never depends on `platform/` or any Driving Adapter.
+- **`shell/` (Humble Imperative Shell):** Zero domain conditionals, zero state transitions, zero scattered mutable domain fields. Strictly parses edge inputs → calls pure `core/` (`step(State, Event) -> (NextState, List<Effect>)`) → swaps the immutable `State` ref and executes `Effect`s via `shell/ports/` → renders output. Never depends on `platform/` or any Driving Adapter.
 - **`shell/ports/` (Driven Ports):** Narrow, role-specific interfaces (*ISP / Fowler's Role Interfaces*) — e.g., `ClockPort`, `StateStore`, `HttpClient`, `ProcessRunner`. Inject only the exact ports each use case requires; never add port methods without an active caller.
 - **`platform/` (Driven Adapters):** OS/network/storage implementations of `shell/ports/`. Normalizes nullable or throwing platform APIs before values enter `core/`.
-- **Driving Adapters (`cli/`, `web/`, `tui/`, `api/`):** Thin frontends that parse input, invoke `shell/`, and render typed domain results, exit codes, or protocol responses.
+- **Driving Adapters (`cli/`, `web/`, `tui/`, `api/`):** Humble Objects that parse input, invoke `shell/`, and render typed domain results, exit codes, or protocol responses.
 
 ---
 
-## Shrinking the Shell: Pure Effect State Machines (*Sans-I/O*)
+## The Humble Shell Law (~100% Pure Core)
 
-Push as much control flow as possible **out of `shell/` and into `core/`**. Any stateful workflow, retry/backoff policy, timeout, circuit breaker, or reconciliation loop is modeled as a pure, deterministic transition function:
+**Rule:** ~100% of business logic, branching decisions, validation rules, and state transitions live in `core/` (and `ui/core/` for interactive frontends). `shell/`, `platform/`, and all Driving Adapters (`cli/`, `web/shell/`, `tui/`, `api/`, framework extensions) are **Humble Objects** with **zero** domain conditionals, **zero** business calculations, and **zero** scattered mutable domain fields.
+
+Any stateful workflow, retry/backoff policy, timeout, circuit breaker, or reconciliation loop is modeled in `core/` as a pure, deterministic transition function:
 
 ```text
 step(State, Event) -> (NextState, List<Effect>)
 ```
 
-- `State`, `Event`, and `Effect` are immutable sum types.
-- `shell/` becomes a minimal **Effect Interpreter** that executes `Effect`s against `platform/` ports and feeds outcomes back as `Event`s.
-- This enables **TLA+-style safety and liveness verification** directly in unit tests (see [03 — Testing & Verification](03-testing-and-verification.md) and [07 — Resilience](07-resilience.md)).
+- **Four permitted shell/adapter operations only:**
+  1. **Parse** raw edge input (HTTP/TCP/CLI/UI/URL/env) into validated `core/` values or `Event`s.
+  2. **Invoke** a pure `core/` function or `step(State, Event)`.
+  3. **Swap & Interpret** — atomically swap a single reference to the immutable `core/` `State` snapshot (if stateful) and execute returned `Effect`s against `platform/` ports.
+  4. **Render / Serialize** the typed `core/` result to wire/CLI/UI output.
+- **No mutable domain state in `shell/`:** Never hold parallel `Map`s, counters, or boolean flags in `shell/` or adapters. Hold at most one thread-safe reference (`AtomicReference<State>` / synchronized holder) whose value is mutated *only* by replacing it with `NextState` from `core/`.
+- **Two-Way Enforcement:** Keeping I/O out of `core/` is only half the boundary — also enforce an **Outward Humble Shell Guard** (stricter complexity ceiling + mutable field ban on `shell/` and adapters; see [04 — Mechanical Enforcement](04-mechanical-enforcement.md)).
+- This makes **TLA+-style safety and liveness verification** trivial in Level 1 unit tests (see [03 — Testing & Verification](03-testing-and-verification.md) and [07 — Resilience](07-resilience.md)).
 
 ---
 

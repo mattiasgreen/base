@@ -9,8 +9,8 @@ Primary reference instantiation of [`patterns/01..07`](../../patterns/) using **
 - **Backend:** Java 25 LTS (`record`, `sealed interface`, exhaustive `switch`, virtual threads).
   - For CLIs and standalone utilities: **Zero-Dependency JEP 458 Source Launch** (`src/` uses 100% JDK 25 stdlib; Gradle + linters + ArchUnit live strictly in the dev/verification toolchain).
   - For libraries/extensions: minimal runtime dependencies, explicit SPI boundaries.
-- **Frontend:** **Pure Vanilla ES6 Modules** (`<script type="module">`, native `import`/`export`), semantic HTML5, modern CSS (Grid, Flexbox, custom properties, `<dialog>`). 100% air-gapped capable, zero external CDNs.
-  - See [Closure JSDoc Cheat-Sheet](closure-jsdoc.md) for static typing syntax.
+- **Frontend:** **Pure Vanilla ES6 Modules** (`<script type="module">`, native `import`/`export`), semantic HTML5, modern CSS (Grid, Flexbox, `@container`, `:has()`, custom properties, `<dialog>`, `<details>`). 100% air-gapped capable, zero external CDNs.
+  - Authoring & Closure JSDoc single source of truth: [`skills/frontend-vanilla-es6/SKILL.md`](../../skills/frontend-vanilla-es6/SKILL.md).
 
 ---
 

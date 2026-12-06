@@ -14,8 +14,9 @@ This repository uses **Domain Modeling Made Functional (DMMF)** + **FCIS** + **J
 
 ---
 
-## Domain Modeling, State-Space Reduction & Minimalism
+## Domain Modeling, Humble Shell & State-Space Reduction
 
+- **The Humble Shell Law (~100% Pure Core):** Never place domain conditionals, validation rules, state transitions, or scattered mutable fields in `shell/`, `platform/`, `cli/`, `web/shell/`, or framework adapters. Shells/adapters may *only* (1) parse edge input into typed `core/` values/`Event`s, (2) invoke pure `core/` functions, (3) swap a single immutable `State` reference and execute returned `Effect`s, and (4) serialize/render the result. If you are writing an `if` or `switch` on domain state outside `core/`, move it into `core/`.
 - **Collapse products ($\times$) into sums ($+$):** Prefer `sealed interface` + `record` sum types over flat records with booleans or `Optional` fields whenever field presence depends on state.
 - **Store only essential state (*Out of the Tar Pit*):** Never store derived fields (`filteredRows`, `selectedCount`, `allSelected`, `isDirty`); compute them in pure selectors.
 - **Hierarchical & orthogonal statecharts (*Harel*):** Scope ephemeral child state inside its parent state variant so leaving the parent destroys child state automatically; isolate independent concerns into orthogonal sub-machines and merge interacting ones (e.g., `autoRefresh` + `visibilitychange`) into a single machine.

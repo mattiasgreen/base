@@ -7,15 +7,15 @@ description: "First-pass-green guide for Zero-NPM Pure Vanilla ES6 frontends: MV
 
 Use this skill whenever creating or editing files under `web/` (or `src/main/resources/ui/`). Optimized so code passes **Closure Compiler (`lintWebJs`), W3C Nu HTML Validator, and Contract Tests on the first pass**.
 
-## 1. Architecture Rules
+## 1. Architecture Rules (Humble Shell + 4-Bucket State)
 
 - **Zero NPM / Zero Bundlers / Zero CDNs:** Native `<script type="module">` ES6 `import`/`export` only. Never create `package.json` or `node_modules`.
-- **Single Domain Authority:** If a backend exists, never duplicate domain rules in JS; render server-projected state and map actions 1:1 to backend endpoints.
-- **MVU Split:**
-  - `web/core/` — Pure `(model, msg) -> { model, effects }` + pure view projections. **Zero** `window`, `document`, `fetch`, `localStorage`, `Date.now()`.
-  - `web/shell/` — DOM updates, container-level event delegation (`e.target.closest(...)`), `fetch`, SSE, `RouterPort`, `StoragePort`.
-- **No Boolean-Flag Soup:** Use `RemoteData` (`not_asked | loading | failure | success`) and explicit tagged-union UI FSMs with a `kind` field.
-- **URL-Addressable State:** Active tab, selected entity, filters, and search queries live in the URL via `RouterPort` — never trapped in memory.
+- **Single Domain Authority:** If a backend exists, never duplicate domain rules in JS; render server-projected state (`QUEUED | RUNNING | SUCCEEDED | FAILED | CANCELLED`) and map actions 1:1 to backend endpoints.
+- **Web Platform First (Evict Layout State to HTML/CSS):** Use native `<dialog>.showModal()`, `<details>`/`<summary>`, CSS Grid, `@container`, `:has()`, and CSS custom properties (`--col-w`) so JS never tracks layout/accordion/backdrop state.
+- **Humble Shell Split:**
+  - `web/core/` — Pure `(state, event) -> { state, effects }` with **Page-Scoped Models** (switching pages destroys previous page's ephemeral state) + pure derived `viewModel(state)` selectors (never store derived counts/filters/visibility). **Zero** `window`, `document`, `fetch`, `localStorage`, `Date.now()`.
+  - `web/shell/` — Humble Renderer holding a single immutable `state` ref, swapping it on `update`, executing `effects`, and projecting `viewModel` via scoped idempotent renders + container-level event delegation (`e.target.closest(...)`). **Never mutate the DOM inside event handlers** — handlers only dispatch events.
+- **4-Bucket Placement:** Native layout → HTML/CSS; Shareable navigation/filters/sort → URL (`RouterPort`); User prefs (column widths, theme, interval) → orthogonal versioned `UiPrefs` (`StoragePort`); Ephemeral overlays/drafts/`RemoteData` → scoped inside the active Page/Statechart variant.
 
 ## 2. First-Pass-Green Closure JSDoc Cheat-Sheet
 
