@@ -29,6 +29,7 @@ Maps every capability from [`patterns/04-mechanical-enforcement.md`](../../patte
 | **Deterministic Formatting** | **Spotless `8.11.0`** (`LineEnding.UNIX`, Java + web whitespace/newline rules; always applied **after** semantics & defect gates pass) | Ring 1 |
 | **Runtime Isolation** | **`:verifyJep458`** *(empty-classpath smoke check when targeting JEP 458)* | Ring 2 |
 | **Core-Scoped Mutation Testing** | **PITest `1.30.2`** (`info.solidsoft.pitest`, scoped strictly to `..core..`; `1.30.2+` required for JDK 25 bytecode v69) | Ring 2–3 |
+| **BDD Workbench & Live Scenario Player** | **Cucumber-JVM + [`cucumber-explorer`](https://github.com/mattiasgreen/hybrid)** (`io.github.mattiasgreen:cucumber-explorer` — `Catalog`, `Slice 1..N`, `Handoff Card`, `Teardown` guard, Live Player & Step-Trace export; see [`skills/scenario-workbench/SKILL.md`](../../skills/scenario-workbench/SKILL.md)) | Ring 1–3 / Dev |
 | **Browser E2E, a11y & Perf** | **Playwright (Java)** + **`axe-core`** (`com.deque.html.axe-core:playwright`) + **CDP perf profiler** | Ring 3 |
 | **Secrets & CI Hygiene** | **Gitleaks** + **actionlint** | Pre-commit / Ring 3 |
 

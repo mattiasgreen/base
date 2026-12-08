@@ -30,7 +30,7 @@ stacks/     ← Concrete language/runtime/linter bindings + starter templates
 | [`patterns/`](patterns/) | Canonical, stack-agnostic standards (the source of truth). |
 | [`stacks/jvm25-vanilla-es6/`](stacks/jvm25-vanilla-es6/) | Reference stack mapping every capability in `patterns/` to JDK 25 + Gradle + Vanilla ES6 + Closure Compiler + ArchUnit, including starter `templates/`. |
 | [`blueprints/`](blueprints/jvm25-vanilla-es6/README.md) | Executable, benchmarked stack build configs, ArchUnit rule suites, TLA+ simulation tests, and contract tests. |
-| [`skills/`](skills/) | Custom agent skills (`bootstrap-factory-stack`, `adopt-factory-stack`, `frontend-vanilla-es6`) layered alongside Matt Pocock's workflow skills. |
+| [`skills/`](skills/) | Custom agent skills (`bootstrap-factory-stack`, `adopt-factory-stack`, `frontend-vanilla-es6`, `scenario-workbench`, `release-and-media`) layered alongside Matt Pocock's workflow skills. |
 
 ---
 
