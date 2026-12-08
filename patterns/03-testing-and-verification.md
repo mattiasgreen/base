@@ -4,7 +4,17 @@ Grounded in **Kent Beck** (*TDD / Test Desiderata*), **Martin Fowler** (*Mocks A
 
 ---
 
-## 1. The 4-Level Execution Boundary Spectrum
+## 1. Two Orthogonal Testing Axes (Don't Conflate Scope With Speed)
+
+Structure testing along **two orthogonal axes**:
+
+1. **Axis 1 — The Test Pyramid (Scope, Abstraction & Audience):**
+   - **Base — Code / Unit Tests (Many, Narrow, Technical):** Edge cases, malformed inputs (e.g., invalid UTF-8), boundary math, TLA+ statechart DST, ArchUnit, contract tests, and mutation-test assertions live in code (e.g., JUnit) where parameterization and deduplication are effortless. Audience: *engineers & compilers*.
+   - **Peak — BDD / Gherkin Scenarios (Few, Rich, Domain-Level Journeys):** Reserved strictly for **canonical, multi-step user journeys** written in `GLOSSARY.md` domain language — zero low-level edge-case or UI-selector clutter. Because the peak stays curated and domain-pure, every BDD scenario doubles as living education, exploratory setup, and demo material with zero signal-to-noise problem. Audience: *engineers, QA, product, and new users/students*.
+2. **Axis 2 — Execution Boundary & Feedback Speed (Levels 1–4 / Concentric Rings 0a–3):**
+   - Orthogonal to scenario length: the **exact same** high-level BDD scenarios can execute sub-second in `InMemoryWorld` (Ring 1) *or* full-stack in `RealTopologyWorld` (Ring 3).
+
+### The 4-Level Execution Boundary Spectrum
 
 | Level | Scope | Mechanics | Rules & Anti-Patterns |
 | :--- | :--- | :--- | :--- |

@@ -26,18 +26,21 @@ Stack-agnostic standards for shipping, verifying, exploring, and demonstrating s
 
 ---
 
-## 3. Unified Scenario Slicing & Exploratory Handoff
+## 3. Unified BDD Scenario Workbench (Testing, Education, Exploratory QA & Auto-Demos)
 
-Unify **Dual-World Scenarios** (`InMemoryWorld` + `RealTopologyWorld`) with **Scenario Slicing (`1..N`)** (the *Cucumber Explorer* pattern) so **one untouched scenario catalog powers four workflows with zero drift**:
+Because our **Test Pyramid** keeps low-level edge cases in code tests (base) and reserves **BDD scenarios** strictly for curated, `GLOSSARY.md`-pure domain journeys (peak) — and runs them against a pluggable `ScenarioWorld` seam (`InMemoryWorld` + `RealTopologyWorld`) with **Scenario Slicing (`1..N`)** — **one untouched BDD catalog powers four workflows with zero drift and zero signal-to-noise clutter**:
 
-| Mode | How It Executes | What It Eliminates |
+| Mode | World & Pacing | What It Powers & Eliminates |
 | :--- | :--- | :--- |
-| **1. Automated CI Suite** | Runs full scenarios (`1..End`) with teardown enabled (Ring 2–3). | Hand-maintained parallel test scripts. |
-| **2. Exploratory State Workbench** | Executes a partial **Slice** (`1..N`) via **real domain/API transitions only** (never raw DB seeding), pauses with teardown disabled, and emits a **Handoff Card** (copyable IDs/artifacts + clickable `RouterPort` deep links) plus stateless 1-click teardown. | Tedious manual 10-step QA setup, drifting Postman/Bruno collections, and impossible DB-seeded states. |
-| **3. Automated Demo & Media Capture** | Jumps to any Step $N$ in `InMemoryWorld` (instant, deterministic) or `RealTopologyWorld` to record browser/CLI screenshots, GIFs, or WebM walkthroughs automatically. | Manual re-recording of demos after UI changes. |
-| **4. Living Documentation** | Captures deterministic Markdown/ANSI/JSON snapshots directly from scenario steps with CI freshness assertions. | Stale READMEs and outdated example payloads. |
+| **1. Automated CI Suite** | `InMemoryWorld` (Ring 1, `< 1s`) + `RealTopologyWorld` (Ring 3), teardown enabled | Fast + production-faithful regression verification from one source of truth. |
+| **2. Interactive Education & Resettable Sandbox** | `InMemoryWorld` (instant jump/reset) or companion launcher, step-by-step narration + **"Take Over Here"** | Replaces empty-screen onboarding and rotting hand-written tutorials: students step through `Given → When → Then`, **jump freely to Step $N$**, explore (even into valid-but-dead-end learning states), and **reset cleanly to Step $N$** in milliseconds. |
+| **3. Exploratory QA Workbench (*Cucumber Explorer*)** | `RealTopologyWorld`, fast-forward slice `1..N` via real API/domain transitions, teardown paused | Eliminates 10-step manual QA setup, drifting Postman/Bruno collections, and impossible DB-seeded states; emits a **Handoff Card** (copyable artifacts + clickable `RouterPort` deep links) and stateless 1-click teardown. |
+| **4. Automated Demos & Living Docs** | `InMemoryWorld` or `RealTopologyWorld` + browser automation (e.g., Playwright) | Automatically generates fresh release GIFs, WebM walkthroughs, annotated screenshots, and Markdown/ANSI doc snapshots (with CI freshness checks) — never re-recorded by hand. |
 
-**Core Invariant:** Always reach Step $N$ by replaying real transitions `1..N` (valid state by construction); reserve direct fixture hooks strictly for external actors outside the system under test.
+**Core Invariants:**
+- **Domain intent only:** Scenarios speak strictly in `GLOSSARY.md` terms (never CSS selectors, raw HTTP/UTF-8 edge cases, or implementation internals).
+- **Valid states by construction:** Always reach Step $N$ by replaying real transitions `1..N`; reserve direct fixture hooks strictly for external actors outside the system under test.
+- **Zero production runtime leakage:** Keep Cucumber, Playwright, and fake worlds strictly outside production `src/` (delivered via companion dev/demo launchers or build-time generated demo assets).
 
 ---
 
