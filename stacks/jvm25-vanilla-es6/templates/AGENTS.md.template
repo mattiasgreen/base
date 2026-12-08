@@ -6,7 +6,7 @@ Architectural and engineering rules for `<PROJECT_NAME>`. Keep this file short a
 
 - **Domain vocabulary:** Read `GLOSSARY.md` before naming types, modules, flags, or fields; use canonical terms and avoid listed synonyms.
 - **Architectural decisions:** Read `docs/adr/` before proposing structural refactors. **`AGENTS.md`, `CODING_STANDARDS.md`, and `docs/adr/` always take precedence over generic agent skill heuristics** (e.g., `/improve-codebase-architecture` or `/code-review`).
-- **Judgement-call standards:** Read `CODING_STANDARDS.md` during implementation and `/code-review`.
+- **Judgement-call standards:** Read `CODING_STANDARDS.md` before fixing state bugs, during implementation, and during `/code-review`.
 
 ## Architecture: DMMF + FCIS + Hexagonal
 
