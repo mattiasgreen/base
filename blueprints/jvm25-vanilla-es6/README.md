@@ -13,6 +13,7 @@ Executable, configuration-cache-clean reference project implementing the full [`
   - `ArchitectureRulesTest.java` — ArchUnit suite (FCIS purity, Hexagonal layers, Bounded Context cycles, immutability, no `Optional` params, no checked exceptions, narrow ports, `Secret<T>`/`Pii<T>` guard, dynamic `GLOSSARY.md` synonym guard).
   - `ContractRulesTest.java` — ES6 `web/core/` purity, blocking dialog ban, CSS `var(--*)` resolution, DOM ID contract, W3C Nu HTML validation.
   - `RetryMachineSimulationTest.java` — TLA+-style Safety + Liveness + counterexample trace simulation test.
+- **`.github/workflows/`:** Executable CI (`ci.yml` — Ring 0a–2 + Gitleaks + `actionlint`), Conventional Commits enforcement (`commit-lint.yml`), and automated SemVer/changelog releases (`release-please.yml`), paired with reproducible Gradle archive settings in `build.gradle.kts`.
 
 ## Verification Commands
 

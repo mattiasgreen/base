@@ -7,6 +7,7 @@
 > - **Mechanical Enforcement:** Offload every deterministic check from the LLM (static types & nullability, SAST/defect analysis, complexity & copy-paste detection, bytecode/AST architecture tests, markup/style/docs contracts, formatter post-semantics, mutation testing, secret/CI scanning) with **brownfield ratcheting**.
 > - **Quality, Observability, Security & Resilience:** **Golden Path** behind `TelemetryPort` across all surfaces (build/git provenance, **Wide Structured Events**, **RED + USE** metrics with strict cardinality guard, end-to-end W3C `traceparent` tracing, always-on flight recorder + seeded deterministic replay + 1-click anonymized diagnostic bundle, actionable `DomainError` contracts, I/O-amplification/p99/INP/memory-leak/WCAG budgets), **Secure by Design** Domain Primitives + **OWASP ASVS** + **STRIDE**, and Resilience split into **Robustness & Rebound** (*Release It!*, AWS Builders' Library, *DDIA*, *Chaos Engineering*) + **Graceful Extensibility & Sustained Adaptability** (`resilienceinsoftware.org`).
 > - **Primary Reference Stack ([`stacks/jvm25-vanilla-es6/`](stacks/jvm25-vanilla-es6/)):** **100% JVM / Gradle (Zero NPM)** — Java 25 (optional zero-dep **JEP 458**) + **Pure Vanilla ES6** + **ArchUnit** + **Error Prone / NullAway** + **SpotBugs / FindSecBugs** + **PMD / CPD** + **Google Closure Compiler** (`--checks_only`) + **W3C Nu HTML Validator** + **Spotless** + **PITest** + **Playwright + `axe-core` + CDP**.
+> - **Delivery, DevEx & Scenarios:** Enforced **Conventional Commits** + automated SemVer/`release-please` (never hand-edit `CHANGELOG.md`), reproducible builds, checksum verification/SBOM, Gitleaks/`actionlint`, Clone → One Command offline dev loop, and **Unified Scenario Slicing (`1..N`)** (*Cucumber Explorer* + Dual-World) powering CI, exploratory handoff workbenches, automated Playwright demos, and living docs from one catalog.
 > - **Agent Factory:** Keep repo `AGENTS.md` short and authoritative; **compose (don't fork)** Matt Pocock's workflow skills with explicit repo precedence (`docs/adr/0001` + `CODING_STANDARDS.md`).
 
 ---
@@ -42,6 +43,7 @@ stacks/     ← Concrete language/runtime/linter bindings + starter templates
 5. [05 — Production Quality: Logging, Diagnostics, Performance & UX](patterns/05-production-quality.md)
 6. [06 — Security: Secure by Design, OWASP ASVS & Supply Chain](patterns/06-security.md)
 7. [07 — Resilience: Formal State Machines & Resilience Engineering](patterns/07-resilience.md)
+8. [08 — Delivery, Release Engineering, DevEx & Scenario Workbenches](patterns/08-delivery-devex-and-scenarios.md)
 
 ---
 

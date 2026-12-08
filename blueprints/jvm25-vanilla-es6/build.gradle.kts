@@ -52,6 +52,11 @@ tasks.withType<JavaCompile>().configureEach {
     options.encoding = "UTF-8"
 }
 
+tasks.withType<AbstractArchiveTask>().configureEach {
+    isPreserveFileTimestamps = false
+    isReproducibleFileOrder = true
+}
+
 tasks.named<JavaCompile>("compileJava") {
     options.errorprone {
         check("NullAway", CheckSeverity.ERROR)
